@@ -571,16 +571,23 @@ function parseVideoIdFromUrl() {
   return params.get('v');
 }
 
-function buildWatchUrl(videoId) {
-  return `/watch?v=${encodeURIComponent(videoId)}`;
+function buildVideoUrl(videoId) {
+  const normalizedId = videoId ? String(videoId).trim() : '';
+  return normalizedId ? `/?v=${encodeURIComponent(normalizedId)}` : '/';
+}
+
+function updateBrowserUrl(videoId, options = {}) {
+  const { replace = false, isHome = false } = options;
+  const url = isHome ? '/' : buildVideoUrl(videoId);
+  if (replace) {
+    history.replaceState({ videoId: isHome ? null : videoId }, '', url);
+  } else {
+    history.pushState({ videoId: isHome ? null : videoId }, '', url);
+  }
 }
 
 function navigateHome(replace = false) {
-  if (replace) {
-    history.replaceState({}, '', '/');
-  } else {
-    history.pushState({}, '', '/');
-  }
+  updateBrowserUrl(null, { replace, isHome: true });
 
   state.currentVideo = null;
   state.descriptionExpanded = false;
@@ -612,20 +619,14 @@ function openVideo(videoId, options = {}) {
   const video = state.videos.find((item) => item.videoId === videoId);
   if (!video) {
     if (updateHistory) {
-      if (replaceState) history.replaceState({}, '', buildWatchUrl(videoId));
-      else history.pushState({}, '', buildWatchUrl(videoId));
+      updateBrowserUrl(videoId, { replace: replaceState });
     }
     renderNotFoundPage(videoId);
     return;
   }
 
   if (updateHistory) {
-    const url = buildWatchUrl(videoId);
-    if (replaceState) {
-      history.replaceState({ videoId }, '', url);
-    } else {
-      history.pushState({ videoId }, '', url);
-    }
+    updateBrowserUrl(videoId, { replace: replaceState });
   }
 
   if (scrollTop) {
@@ -668,7 +669,7 @@ function handleRouteChange(replace = false) {
 let routerInitialized = false;
 
 function shareVideo(videoId) {
-  const url = `${window.location.origin}${buildWatchUrl(videoId)}`;
+  const url = `${window.location.origin}${buildVideoUrl(videoId)}`;
   const title = state.currentVideo?.title || 'YouTube Clone video';
   const text = `Watch ${title} on YouTube Clone`;
 
