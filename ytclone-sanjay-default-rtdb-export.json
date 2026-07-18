@@ -1,0 +1,305 @@
+{
+  "categories": {
+    "ai": {
+      "id": "ai",
+      "name": "AI"
+    },
+    "all": {
+      "id": "all",
+      "name": "All"
+    },
+    "cricket": {
+      "id": "cricket",
+      "name": "Cricket"
+    },
+    "gaming": {
+      "id": "gaming",
+      "name": "Gaming"
+    },
+    "movies": {
+      "id": "movies",
+      "name": "Movies"
+    },
+    "music": {
+      "id": "music",
+      "name": "Music"
+    },
+    "news": {
+      "id": "news",
+      "name": "News"
+    },
+    "podcasts": {
+      "id": "podcasts",
+      "name": "Podcasts"
+    },
+    "programming": {
+      "id": "programming",
+      "name": "Programming"
+    }
+  },
+  "channels": {
+    "craftflix": {
+      "avatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80",
+      "banner": "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1200&q=80",
+      "channelId": "craftflix",
+      "channelName": "Craftflix",
+      "description": "A cinematic look at short films, storytelling, and editing.",
+      "subscribers": 960000,
+      "verified": true
+    },
+    "dailypulse": {
+      "avatar": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=120&q=80",
+      "banner": "https://images.unsplash.com/photo-1495020689067-958852a7765e?auto=format&fit=crop&w=1200&q=80",
+      "channelId": "dailypulse",
+      "channelName": "Daily Pulse",
+      "description": "Fast, reliable coverage of the day’s biggest stories.",
+      "subscribers": 740000,
+      "verified": false
+    },
+    "techwave": {
+      "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80",
+      "banner": "https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=1200&q=80",
+      "channelId": "techwave",
+      "channelName": "TechWave",
+      "description": "Builds, tutorials, and product reviews for modern creators.",
+      "subscribers": 1820000,
+      "verified": true
+    }
+  },
+  "comments": {
+    "video-1": [
+      {
+        "author": "Mina",
+        "id": "comment-1",
+        "pinned": true,
+        "text": "This is a fantastic breakdown of the whole flow."
+      }
+    ]
+  },
+  "history": {
+    "demoUser": [
+      "video-1",
+      "video-2",
+      "video-4",
+      "video-5",
+      "video-6"
+    ]
+  },
+  "likedVideos": {
+    "demoUser": [
+      "video-1"
+    ]
+  },
+  "likes": {
+    "video-1": 142,
+    "video-2": 81,
+    "video-3": 97,
+    "video-4": 58,
+    "video-5": 66,
+    "video-6": 88
+  },
+  "recentSearches": {
+    "demoUser": [
+      "pg fintrack complete app guide | split bills, track expenses & settle payments easily",
+      "live match highlights and analysis"
+    ]
+  },
+  "resume": {
+    "demoUser": {
+      "video-1": {
+        "currentTime": 0,
+        "updatedAt": 1784362588445
+      }
+    }
+  },
+  "searchHistory": {
+    "demoUser": [
+      "pg fintrack complete app guide | split bills, track expenses & settle payments easily",
+      "live match highlights and analysis"
+    ]
+  },
+  "settings": {
+    "demoUser": {
+      "theme": "dark"
+    }
+  },
+  "subscriptions": {
+    "demoUser": [
+      "techwave"
+    ]
+  },
+  "users": {
+    "demoUser": {
+      "avatar": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&q=80",
+      "displayName": "Demo Viewer",
+      "userId": "demoUser"
+    }
+  },
+  "videos": {
+    "video-1": {
+      "ageRestricted": false,
+      "audioLanguage": "Hindi",
+      "captions": true,
+      "category": "Education",
+      "channelAvatar": "https://drive.google.com/file/d/1HSgVVQJ8licwpbTA4XHqjtzRmdFaGx85/view?usp=drivesdk",
+      "channelId": "pgfintrack",
+      "channelName": "PG FinTrack",
+      "commentsCount": 2,
+      "copyrightFree": true,
+      "country": "IN",
+      "description": "Welcome to the official PG FinTrack App Guide! In this video, you'll learn everything about PG FinTrack step by step. Create Groups, Add Members, Record Shared Expenses, Automatic Bill Splitting, Live Balance Tracking, Settlement Management, Expense Analytics, Secure Login, Smart Expense History and Easy-to-use Dashboard. Perfect for PG students, hostel students, roommates and flatmates.",
+      "duration": "06:56",
+      "embeddable": true,
+      "language": "English",
+      "licensed": "YouTube",
+      "likes": 81,
+      "privacy": "Public",
+      "publishedAt": "2026-07-16T04:44:00+05:30",
+      "subscribers": 1,
+      "tags": [
+        "PG FinTrack",
+        "PG FinTrack App",
+        "Expense Tracker",
+        "Shared Expense",
+        "Split Bills",
+        "Bill Splitter",
+        "Roommate Expense Tracker",
+        "PG Expense Manager",
+        "Hostel Expense Tracker",
+        "Flatmate Expense",
+        "Group Expense Tracker",
+        "Expense Manager App",
+        "Money Manager",
+        "Budget Tracker",
+        "Finance App",
+        "Android App",
+        "PG Life",
+        "Hostel Life",
+        "Roommates",
+        "Shared Finance",
+        "Expense Sharing App",
+        "Split Expenses",
+        "Track Expenses",
+        "Settle Payments",
+        "Personal Finance",
+        "Indian App",
+        "Best Expense App"
+      ],
+      "thumbnail": "https://drive.google.com/file/d/1HHMLu1v_CXoLthWct4elknr4k4j_bLD-/view?usp=drivesdk",
+      "title": "PG FinTrack Complete App Guide | Split Bills, Track Expenses & Settle Payments Easily",
+      "uploadDate": "2 days ago",
+      "verified": false,
+      "videoId": "video-1",
+      "videoUrl": "https://drive.google.com/file/d/1lq3xdCkCyExLXnP56INXbWrQ1IDJ3S8Z/view?usp=drivesdk",
+      "views": 2
+    },
+    "video-2": {
+      "category": "Movies",
+      "channelAvatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80",
+      "channelId": "craftflix",
+      "channelName": "Craftflix",
+      "description": "Watch how a short-form cinematic edit comes together from storyboard to final colour grade.",
+      "duration": "06:53",
+      "tags": [
+        "cinema",
+        "editing",
+        "short film"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1494526585095-c41746248156?auto=format&fit=crop&w=900&q=80",
+      "title": "A cinematic nighttime city edit",
+      "uploadDate": "5 days ago",
+      "verified": true,
+      "videoId": "video-2",
+      "videoUrl": "https://drive.google.com/uc?export=download&id=19pc604UJIkbg9-4MgXv7WbK-OBK_qw3-",
+      "views": 9260
+    },
+    "video-3": {
+      "category": "Cricket",
+      "channelAvatar": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=120&q=80",
+      "channelId": "dailypulse",
+      "channelName": "Daily Pulse",
+      "description": "A full recap of a thrilling match with expert commentary.",
+      "duration": "08:10",
+      "tags": [
+        "sports",
+        "cricket",
+        "highlights"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=900&q=80",
+      "title": "Live match highlights and analysis",
+      "uploadDate": "1 day ago",
+      "verified": false,
+      "videoId": "video-3",
+      "videoUrl": "https://drive.google.com/uc?export=download&id=19pc604UJIkbg9-4MgXv7WbK-OBK_qw3-",
+      "views": 18530
+    },
+    "video-4": {
+      "category": "AI",
+      "channelAvatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80",
+      "channelId": "techwave",
+      "channelName": "TechWave",
+      "description": "An overview of current AI search experiences and what it means for publishers.",
+      "duration": "10:02",
+      "tags": [
+        "ai",
+        "search",
+        "innovation"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=900&q=80",
+      "title": "How AI assistants are changing search",
+      "uploadDate": "3 days ago",
+      "verified": true,
+      "videoId": "video-4",
+      "videoUrl": "https://drive.google.com/uc?export=download&id=19pc604UJIkbg9-4MgXv7WbK-OBK_qw3-",
+      "views": 15420
+    },
+    "video-5": {
+      "category": "Music",
+      "channelAvatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80",
+      "channelId": "craftflix",
+      "channelName": "Craftflix",
+      "description": "A smooth soundtrack for focused work and calm evenings.",
+      "duration": "04:41",
+      "tags": [
+        "music",
+        "focus",
+        "lofi"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=900&q=80",
+      "title": "Studio session: ambient music for focus",
+      "uploadDate": "6 days ago",
+      "verified": true,
+      "videoId": "video-5",
+      "videoUrl": "https://drive.google.com/uc?export=download&id=19pc604UJIkbg9-4MgXv7WbK-OBK_qw3-",
+      "views": 7710
+    },
+    "video-6": {
+      "category": "Gaming",
+      "channelAvatar": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=120&q=80",
+      "channelId": "dailypulse",
+      "channelName": "Daily Pulse",
+      "description": "See how a gaming stream is planned, produced, and delivered to an audience.",
+      "duration": "09:27",
+      "tags": [
+        "gaming",
+        "streaming",
+        "twitch"
+      ],
+      "thumbnail": "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=900&q=80",
+      "title": "Behind the scenes of a live game stream",
+      "uploadDate": "7 days ago",
+      "verified": false,
+      "videoId": "video-6",
+      "videoUrl": "https://drive.google.com/uc?export=download&id=19pc604UJIkbg9-4MgXv7WbK-OBK_qw3-",
+      "views": 11680
+    }
+  },
+  "views": {
+    "video-1": 12848,
+    "video-2": 9263,
+    "video-3": 18530,
+    "video-4": 15420,
+    "video-5": 7711,
+    "video-6": 11681
+  }
+}
