@@ -36,7 +36,8 @@ const state = {
   currentCategory: 'All',
   searchTerm: '',
   currentVideo: null,
-  offline: false
+  offline: false,
+  descriptionExpanded: false
 };
 
 // DOM element references - populated on DOMContentLoaded
@@ -320,6 +321,7 @@ function observeDatabase() {
     renderCategories();
     renderFeed();
     renderStatus();
+    document.body.classList.remove('loading');
   }, handleDatabaseError);
 }
 
@@ -409,6 +411,17 @@ function renderSuggestions() {
 
 function renderCategories() {
   elements.categoryList.innerHTML = '';
+  if (state.loading) {
+    Array.from({ length: 8 }).forEach(() => {
+      const chip = document.createElement('button');
+      chip.className = 'category-chip skeleton';
+      chip.type = 'button';
+      chip.textContent = 'Loading';
+      elements.categoryList.appendChild(chip);
+    });
+    return;
+  }
+
   const categories = [{ id: 'All', name: 'All' }, ...state.categories.filter((category) => category.id !== 'all')];
   categories.forEach((category) => {
     const button = document.createElement('button');
@@ -525,9 +538,19 @@ function renderSkeletons() {
   const grid = document.createElement('div');
   grid.className = 'video-grid';
   Array.from({ length: 6 }).forEach(() => {
-    const skeleton = document.createElement('div');
-    skeleton.className = 'skeleton-card';
-    grid.appendChild(skeleton);
+    const card = document.createElement('article');
+    card.className = 'video-card skeleton-card';
+    card.innerHTML = `
+      <div class="video-thumbnail skeleton"></div>
+      <div class="video-content">
+        <div class="avatar-circle skeleton"></div>
+        <div class="video-details">
+          <div class="title-line skeleton"></div>
+          <div class="channel-line skeleton"></div>
+          <div class="meta-line skeleton"></div>
+        </div>
+      </div>`;
+    grid.appendChild(card);
   });
   elements.videoSection.appendChild(grid);
 }
@@ -544,6 +567,7 @@ function openVideo(videoId) {
   if (!video) return;
 
   state.currentVideo = video;
+  state.descriptionExpanded = false;
   // record history immediately; views update after 5s of actual playback
   addToList('history', video.videoId);
   renderWatchPanel(video);
@@ -555,6 +579,8 @@ function renderWatchPanel(video) {
   const relatedVideos = state.videos.filter((item) => item.category === video.category && item.videoId !== video.videoId).slice(0, 4);
   const likes = state.likes[video.videoId] || 0;
   const comments = state.comments[video.videoId] || [];
+  const channel = getChannel(video.channelId);
+  const subscribed = channel ? isSubscribed(channel.channelId) : false;
 
   elements.watchPanel.hidden = false;
   const source = getVideoSource(video.videoUrl);
@@ -579,36 +605,49 @@ function renderWatchPanel(video) {
             <span>${video.uploadDate}</span>
           </div>
           <div class="watch-actions">
-            <button type="button" data-action="like">👍 ${likes}</button>
-            <button type="button" data-action="watch-later">${state.watchLater.includes(video.videoId) ? '✓ ' : ''}Watch later</button>
-            <button type="button" data-action="share">Share</button>
-            <button type="button" id="pipButton">PiP</button>
-            <button type="button" id="theaterButton">Theater</button>
-            <button type="button" id="miniButton">Mini</button>
-            <label for="speedSelect">Speed</label>
-            <select id="speedSelect" aria-label="Playback speed">
-              <option value="0.5">0.5x</option>
-              <option value="0.75">0.75x</option>
-              <option value="1" selected>1x</option>
-              <option value="1.25">1.25x</option>
-              <option value="1.5">1.5x</option>
-              <option value="2">2x</option>
-            </select>
+            <button type="button" data-action="like"> <iconify-icon icon="mdi:thumb-up-outline"></iconify-icon> Like ${likes}</button>
+            <button type="button" data-action="dislike"> <iconify-icon icon="mdi:thumb-down-outline"></iconify-icon> Dislike</button>
+            <button type="button" data-action="share"> <iconify-icon icon="mdi:share-variant"></iconify-icon> Share</button>
+            <button type="button" data-action="clip"> <iconify-icon icon="mdi:scissors-cutting"></iconify-icon> Clip</button>
+            <button type="button" data-action="save"> <iconify-icon icon="mdi:content-save-outline"></iconify-icon> Save</button>
+            <button type="button" data-action="more"> <iconify-icon icon="mdi:dots-vertical"></iconify-icon> More</button>
           </div>
-          <p>${video.description}</p>
-          <form class="comment-form" id="commentForm">
-            <input id="commentAuthor" type="text" placeholder="Your name" required>
-            <textarea id="commentText" rows="3" placeholder="Add a public comment" required></textarea>
-            <button type="submit">Comment</button>
-          </form>
+          <div class="channel-card">
+            <img src="${channel?.avatar || video.channelAvatar}" alt="${channel?.channelName || video.channelName}" class="channel-avatar" loading="lazy">
+            <div class="channel-meta">
+              <h3>${channel?.channelName || video.channelName}${channel?.verified ? ' <span class="verified-badge">✓</span>' : video.verified ? ' <span class="verified-badge">✓</span>' : ''}</h3>
+              <p>${channel?.subscribers ? `${formatViewCount(channel.subscribers)} subscribers` : ''}</p>
+            </div>
+            <button type="button" class="subscribe-button${subscribed ? ' subscribed' : ''}" id="subscribeButton">${subscribed ? 'Subscribed' : 'Subscribe'}</button>
+          </div>
+          <div class="description-card">
+            <p class="description-text${state.descriptionExpanded ? ' expanded' : ''}">${video.description}</p>
+            <button type="button" class="description-toggle" id="descriptionToggle">${state.descriptionExpanded ? 'Show less' : 'Show more'}</button>
+          </div>
+          <div class="comment-form-wrapper">
+            <form class="comment-form" id="commentForm">
+              <input id="commentAuthor" type="text" placeholder="Your name" required>
+              <textarea id="commentText" rows="3" placeholder="Add a public comment" required></textarea>
+              <button type="submit">Comment</button>
+            </form>
+          </div>
           <div class="comments-list">
             ${comments.map((comment) => `
               <div class="comment-card" data-comment-id="${comment.id}">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <strong>${comment.author}</strong>
+                <div class="comment-header">
+                  <div class="comment-avatar">${comment.author.charAt(0).toUpperCase()}</div>
+                  <div class="comment-meta">
+                    <strong>${comment.author}</strong>
+                    <span>${formatRelativeTime(comment.timestamp)}</span>
+                  </div>
                   ${comment.author === 'Demo Viewer' ? '<button class="delete-comment" aria-label="Delete comment">Delete</button>' : ''}
                 </div>
                 <p>${comment.text}</p>
+                <div class="comment-actions">
+                  <button type="button"><iconify-icon icon="mdi:thumb-up-outline"></iconify-icon> Like</button>
+                  <button type="button"><iconify-icon icon="mdi:thumb-down-outline"></iconify-icon> Dislike</button>
+                  <button type="button"><iconify-icon icon="mdi:reply"></iconify-icon> Reply</button>
+                </div>
               </div>`).join('')}
           </div>
         </div>
@@ -618,10 +657,14 @@ function renderWatchPanel(video) {
         <div class="related-list">
           ${relatedVideos.map((item) => `
             <div class="related-card" data-video-id="${item.videoId}">
-              <img src="${item.thumbnail}" alt="${item.title}" loading="lazy">
-              <div>
+              <div class="related-thumb">
+                <img src="${item.thumbnail}" alt="${item.title}" loading="lazy">
+                <span class="related-duration">${item.duration}</span>
+              </div>
+              <div class="related-info">
                 <strong>${item.title}</strong>
-                <p class="video-info">${item.channelName}</p>
+                <p>${item.channelName}</p>
+                <p class="related-meta">${formatViewCount(getVideoViews(item.videoId))} views • ${item.uploadDate}</p>
               </div>
             </div>`).join('')}
         </div>
@@ -633,7 +676,12 @@ function renderWatchPanel(video) {
   });
 
   elements.watchPanel.querySelector('[data-action="like"]').addEventListener('click', () => toggleLike(video.videoId));
-  elements.watchPanel.querySelector('[data-action="watch-later"]').addEventListener('click', () => toggleWatchLater(video.videoId));
+  elements.watchPanel.querySelector('[data-action="save"]').addEventListener('click', () => toggleWatchLater(video.videoId));
+  elements.watchPanel.querySelector('#subscribeButton').addEventListener('click', () => toggleSubscription(channel.channelId));
+  elements.watchPanel.querySelector('#descriptionToggle').addEventListener('click', () => {
+    state.descriptionExpanded = !state.descriptionExpanded;
+    renderWatchPanel(video);
+  });
   elements.watchPanel.querySelector('#commentForm').addEventListener('submit', (event) => {
     event.preventDefault();
     const author = document.getElementById('commentAuthor').value.trim();
@@ -962,7 +1010,37 @@ function handleDatabaseError(error) {
   state.error = 'Unable to reach Firebase right now. Showing the local experience.';
   renderFeed();
   renderStatus();
+  document.body.classList.remove('loading');
   console.error(error);
+}
+
+function getChannel(channelId) {
+  return state.channels.find((channel) => channel.channelId === channelId) || null;
+}
+
+function isSubscribed(channelId) {
+  return state.subscriptions.includes(channelId);
+}
+
+function toggleSubscription(channelId) {
+  const subscribed = isSubscribed(channelId);
+  state.subscriptions = subscribed
+    ? state.subscriptions.filter((id) => id !== channelId)
+    : [channelId, ...state.subscriptions.filter((id) => id !== channelId)];
+  set(ref(db, `subscriptions/${userId}`), state.subscriptions);
+  renderWatchPanel(state.currentVideo);
+}
+
+function formatRelativeTime(timestamp) {
+  if (!timestamp) return '1 day ago';
+  const diff = Date.now() - timestamp;
+  const minutes = Math.floor(diff / 60000);
+  if (minutes < 1) return 'Just now';
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  return `${days}d ago`;
 }
 
 function toArray(value) {

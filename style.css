@@ -57,6 +57,50 @@ body {
 
 }
 
+body.loading {
+  overflow: hidden;
+}
+
+.skeleton,
+.skeleton::before,
+.skeleton::after {
+  position: relative;
+  overflow: hidden;
+  background: #e5e5e5;
+}
+
+body.dark .skeleton,
+body.dark .skeleton::before,
+body.dark .skeleton::after {
+  background: #2a2a2a;
+}
+
+.skeleton::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.7), transparent);
+  transform: translateX(-100%);
+  animation: shimmer 1.6s infinite;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.fade-out {
+  animation: fadeOut 0.4s ease forwards;
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 body.dark {
 
     background: #0f0f0f;
@@ -1573,11 +1617,269 @@ iconify-icon {
     border: none;
 }
 
-/* Theater mode expands the watch area */
-.watch-panel.theater {
-    max-width: 1100px;
-    margin-left: auto;
-    margin-right: auto;
+.video-player {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: linear-gradient(135deg, #111111, #333333);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.video-player::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.08);
+    pointer-events: none;
+    border-radius: 16px;
+}
+
+.watch-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 16px 0;
+}
+
+.watch-actions button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(0,0,0,0.12);
+    background: #f2f2f2;
+    color: #111;
+    transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.watch-actions button:hover {
+    transform: translateY(-1px);
+    background: #e8e8e8;
+}
+
+.watch-actions button:active {
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.12);
+}
+
+.watch-actions button:focus-visible {
+    outline: 3px solid rgba(62,166,255,0.5);
+    outline-offset: 3px;
+}
+
+.watch-actions button.active {
+    background: #d1edff;
+    border-color: #8accff;
+}
+
+.channel-card {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    padding: 16px 0;
+    border-top: 1px solid #eaeaea;
+    border-bottom: 1px solid #eaeaea;
+    margin: 16px 0;
+}
+
+.channel-card .channel-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.channel-card .channel-meta {
+    flex: 1;
+}
+
+.channel-card .channel-meta h3 {
+    margin-bottom: 4px;
+    font-size: 18px;
+}
+
+.channel-card .channel-meta p {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+
+.channel-card .subscribe-button {
+    padding: 12px 18px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    background: #cc0000;
+    color: #fff;
+    font-weight: 700;
+    transition: background 0.2s ease;
+}
+
+.channel-card .subscribe-button.subscribed {
+    background: #e8e8e8;
+    color: #111;
+    border: 1px solid #c6c6c6;
+}
+
+.channel-card .subscribe-button:hover {
+    background: #b30000;
+}
+
+.channel-card .subscribe-button.subscribed:hover {
+    background: #d6d6d6;
+}
+
+.description-card {
+    margin: 16px 0;
+    padding: 16px;
+    border-radius: 12px;
+    background: #fafafa;
+    border: 1px solid #e5e5e5;
+}
+
+.description-card p {
+    margin-bottom: 12px;
+    color: #333;
+    line-height: 1.6;
+}
+
+.description-card .description-toggle {
+    border: none;
+    background: none;
+    color: #065fd4;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.comment-card {
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    background: #fafafa;
+    border: 1px solid #eaeaea;
+}
+
+.comment-card .comment-header {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.comment-card .comment-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #d9d9d9;
+    color: #333;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+}
+
+.comment-card .comment-meta {
+    flex: 1;
+}
+
+.comment-card .comment-meta strong {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 2px;
+}
+
+.comment-card .comment-meta span {
+    color: var(--color-text-secondary);
+    font-size: 12px;
+}
+
+.comment-card .comment-actions {
+    display: flex;
+    gap: 16px;
+    margin-top: 12px;
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+
+.comment-card .comment-actions button {
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.related-card {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 12px;
+    border-radius: 12px;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.related-card:hover {
+    background: #fafafa;
+    transform: translateY(-2px);
+}
+
+.related-card img {
+    width: 40%;
+    min-width: 132px;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+.related-card .related-info {
+    flex: 1;
+    position: relative;
+}
+
+.related-card .related-info strong {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.related-card .related-info p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.related-card .related-info .related-meta {
+    margin-top: 8px;
+    color: var(--color-text-secondary);
+    font-size: 12px;
+}
+
+.video-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+@media (max-width: 1024px) {
+    .video-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 720px) {
+    .video-grid {
+      grid-template-columns: 1fr;
+    }
+    .watch-grid {
+      grid-template-columns: 1fr;
+    }
 }
 
 .watch-panel.theater .video-player {
@@ -1645,7 +1947,7 @@ iconify-icon {
 
     font-size: 24px;
 
-    margin-bottom: 8px;
+    margin: 16px 0 8px;
 
 }
 
