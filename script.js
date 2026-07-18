@@ -386,6 +386,41 @@ function observeUserState() {
   });
 }
 
+function closeSidebar() {
+  elements.appSidebar?.classList.remove('open');
+  elements.sidebarOverlay?.classList.remove('active');
+  document.body.classList.remove('sidebar-open');
+}
+
+function openSidebar() {
+  elements.appSidebar?.classList.add('open');
+  elements.sidebarOverlay?.classList.add('active');
+  document.body.classList.add('sidebar-open');
+}
+
+function toggleSidebar() {
+  if (!elements.appSidebar) return;
+  if (window.innerWidth > 991) return;
+  elements.appSidebar.classList.contains('open') ? closeSidebar() : openSidebar();
+}
+
+function closeMobileSearch() {
+  document.querySelector('.app-header')?.classList.remove('search-open');
+}
+
+function toggleMobileSearch() {
+  const header = document.querySelector('.app-header');
+  if (!header) return;
+  const isOpen = header.classList.contains('search-open');
+  if (isOpen) {
+    closeMobileSearch();
+    elements.searchInput?.blur();
+  } else {
+    header.classList.add('search-open');
+    setTimeout(() => elements.searchInput?.focus(), 50);
+  }
+}
+
 function handleSearchSubmit(event) {
   event.preventDefault();
   const term = elements.searchInput.value.trim();
@@ -396,6 +431,7 @@ function handleSearchSubmit(event) {
   }
   renderFeed();
   elements.searchSuggestions.hidden = true;
+  closeMobileSearch();
 }
 
 function handleSearchInput() {
@@ -1215,6 +1251,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     searchSuggestions: document.getElementById('searchSuggestions'),
     themeToggle: document.getElementById('themeToggle'),
     menuButton: document.getElementById('menuButton'),
+    mobileSearchButton: document.getElementById('mobileSearchButton'),
+    appSidebar: document.querySelector('.app-sidebar'),
+    sidebarOverlay: document.getElementById('sidebarOverlay'),
     brandLink: document.querySelector('.brand')
   };
 
@@ -1224,6 +1263,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (elements.searchForm) elements.searchForm.addEventListener('submit', handleSearchSubmit);
   if (elements.searchInput) elements.searchInput.addEventListener('input', handleSearchInput);
   if (elements.categoryList) elements.categoryList.addEventListener('wheel', handleCategoryWheel, { passive: false });
+  if (elements.menuButton) elements.menuButton.addEventListener('click', toggleSidebar);
+  if (elements.mobileSearchButton) elements.mobileSearchButton.addEventListener('click', toggleMobileSearch);
+  if (elements.sidebarOverlay) elements.sidebarOverlay.addEventListener('click', closeSidebar);
+  if (elements.appSidebar) {
+    elements.appSidebar.querySelectorAll('.sidebar-link').forEach((link) => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth <= 991) {
+          closeSidebar();
+        }
+      });
+    });
+  }
   if (elements.themeToggle) elements.themeToggle.addEventListener('click', () => {
     const next = document.body.classList.contains('dark') ? 'light' : 'dark';
     applyTheme(next);
@@ -1239,6 +1290,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   // network status
   window.addEventListener('online', updateConnectionStatus);
   window.addEventListener('offline', updateConnectionStatus);
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      closeSidebar();
+      closeMobileSearch();
+    }
+  });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 991) {
+      closeSidebar();
+      closeMobileSearch();
+    }
+  });
   updateConnectionStatus();
 
   // ensure seed data only if DB empty, then observe DB

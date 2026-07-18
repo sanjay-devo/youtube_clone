@@ -55,6 +55,8 @@ body {
 
     transition: background 0.2s ease, color 0.2s ease;
 
+    overflow-x: hidden;
+
 }
 
 body.loading {
@@ -2140,19 +2142,246 @@ iconify-icon {
 
 }
 
-@media (max-width: 768px) {
+@media (max-width: 991px) {
+
+    body.sidebar-open {
+        overflow: hidden;
+    }
+
+    .sidebar-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+        z-index: 850;
+    }
+
+    .sidebar-overlay.active {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .header-center {
+        display: none;
+    }
+
+    .mobile-search-toggle {
+        display: flex;
+    }
+
+    .icon-button,
+    .profile-button {
+        width: 48px;
+        height: 48px;
+    }
+
+    .app-sidebar {
+        position: fixed;
+        left: -100%;
+        top: var(--header-height);
+        height: calc(100vh - var(--header-height));
+        width: min(86vw, 320px);
+        z-index: 900;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.16);
+        transition: left 0.2s ease;
+    }
+
+    .app-sidebar.open {
+        left: 0;
+    }
+
+    .main-content {
+        min-width: 0;
+    }
 
     .video-grid {
-
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
 
+    .watch-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
     }
 
     .watch-panel {
-
         margin: 16px 12px 0;
+        padding: 16px;
+    }
 
+    .related-card {
+        flex-direction: column;
+    }
+
+    .related-card img {
+        width: 100%;
+        min-width: 0;
+        max-height: 180px;
+    }
+
+    .watch-actions button {
+        min-height: 48px;
+        padding: 10px 14px;
     }
 
 }
 
+@media (max-width: 767px) {
+
+    .app-header {
+        padding: 0 12px;
+    }
+
+    .header-left {
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .header-right {
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .app-header.search-open .header-center {
+        display: flex;
+        position: absolute;
+        left: 56px;
+        right: 56px;
+        top: 50%;
+        transform: translateY(-50%);
+        max-width: none;
+        margin: 0;
+        z-index: 1100;
+    }
+
+    .app-header.search-open .search-form {
+        display: flex;
+        width: 100%;
+    }
+
+    .search-input {
+        height: 44px;
+        font-size: 15px;
+    }
+
+    .search-button {
+        width: 48px;
+        height: 44px;
+    }
+
+    #voiceSearchButton {
+        display: none;
+    }
+
+    .create-button {
+        display: none;
+    }
+
+    .video-section {
+        padding: 12px 12px 0;
+    }
+
+    .video-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .video-card {
+        padding: 0 0 12px;
+        gap: 8px;
+        border-radius: 0;
+        border-bottom: 1px solid rgba(0,0,0,0.06);
+    }
+
+    .video-card:hover {
+        transform: none;
+        box-shadow: none;
+    }
+
+    .video-thumbnail {
+        border-radius: 10px;
+    }
+
+    .video-content {
+        gap: 10px;
+        padding: 0 2px;
+    }
+
+    .video-title {
+        font-size: 14px;
+    }
+
+    .category-section {
+        padding: 0 12px;
+    }
+
+    .watch-panel {
+        margin: 12px 12px 0;
+        padding: 12px;
+    }
+
+    .watch-details h1 {
+        font-size: 20px;
+    }
+
+    .watch-actions {
+        gap: 8px;
+    }
+
+    .watch-actions button {
+        min-height: 48px;
+        padding: 10px 12px;
+    }
+
+    .channel-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .channel-card .subscribe-button {
+        width: 100%;
+    }
+
+    .comment-form input,
+    .comment-form textarea {
+        min-height: 44px;
+    }
+
+}
+
+@media (max-width: 575px) {
+
+    .app-header {
+        padding: 0 10px;
+    }
+
+    .header-left {
+        gap: 8px;
+    }
+
+    .header-right {
+        gap: 4px;
+    }
+
+    .video-section {
+        padding: 10px 10px 0;
+    }
+
+    .watch-panel {
+        margin: 10px 10px 0;
+        padding: 10px;
+    }
+
+    .video-title {
+        font-size: 13px;
+    }
+
+    .video-channel,
+    .video-info {
+        font-size: 12px;
+    }
+
+}
