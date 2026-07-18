@@ -1,0 +1,725 @@
+/* ==========================================================
+   Root Variables
+========================================================== */
+
+:root {
+
+    --color-white: #ffffff;
+    --color-black: #0f0f0f;
+
+    --color-border: #d3d3d3;
+
+    --color-hover: #f2f2f2;
+
+    --color-button: #f8f8f8;
+
+    --color-text-secondary: #606060;
+
+    --header-height: 56px;
+
+    --transition: 0.2s ease;
+
+    --border-radius: 40px;
+
+}
+
+
+/* ==========================================================
+   Reset
+========================================================== */
+
+*,
+*::before,
+*::after {
+
+    margin: 0;
+    padding: 0;
+
+    box-sizing: border-box;
+
+}
+
+html {
+
+    scroll-behavior: smooth;
+
+}
+
+body {
+
+    font-family: "Roboto", sans-serif;
+
+    background: var(--color-white);
+
+    color: var(--color-black);
+
+}
+
+img {
+
+    display: block;
+
+    max-width: 100%;
+
+}
+
+button,
+input {
+
+    font: inherit;
+
+}
+
+button {
+
+    background: none;
+
+    border: none;
+
+    cursor: pointer;
+
+}
+
+a {
+
+    text-decoration: none;
+
+    color: inherit;
+
+}
+
+
+/* ==========================================================
+   Utility
+========================================================== */
+
+.visually-hidden {
+
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    padding: 0;
+
+    margin: -1px;
+
+    overflow: hidden;
+
+    clip: rect(0,0,0,0);
+
+    border: 0;
+
+}
+
+
+/* ==========================================================
+   Header
+========================================================== */
+
+.app-header {
+
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    width: 100%;
+
+    height: var(--header-height);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 0 16px;
+
+    background: var(--color-white);
+
+    border-bottom: 1px solid #e5e5e5;
+
+}
+
+/* ==========================================================
+   Header Left
+========================================================== */
+
+.header-left {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 20px;
+
+    min-width: 170px;
+
+}
+
+.brand {
+
+    display: flex;
+
+    align-items: center;
+
+    flex-shrink: 0;
+
+}
+
+.brand-logo {
+
+    display: block;
+
+    height: 24px;
+
+    width: auto;
+
+}
+
+.brand-country {
+
+    font-size: 10px;
+
+    color: var(--color-text-secondary);
+
+    margin-left: 2px;
+
+}
+
+
+/* ==========================================================
+   Header Center
+========================================================== */
+
+.header-center {
+
+    flex: 1;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    max-width: 720px;
+
+    margin: 0 32px;
+
+}
+
+.search-form {
+
+    width: 100%;
+
+    display: flex;
+
+    align-items: center;
+
+}
+
+.search-input {
+
+    flex: 1;
+
+    height: 40px;
+
+    padding: 0 16px;
+
+    font-size: 16px;
+
+    border: 1px solid var(--color-border);
+
+    border-right: none;
+
+    border-radius: var(--border-radius) 0 0 var(--border-radius);
+
+    outline: none;
+
+}
+
+.search-input:focus {
+
+    border-color: #1c62b9;
+
+}
+
+.search-button {
+
+    width: 64px;
+
+    height: 40px;
+
+    border: 1px solid var(--color-border);
+
+    background: var(--color-button);
+
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+
+}
+
+.search-button:hover {
+
+    background: var(--color-hover);
+
+}
+
+#voiceSearchButton {
+
+    margin-left: 12px;
+
+}
+
+
+/* ==========================================================
+   Header Right
+========================================================== */
+
+.header-right {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: flex-end;
+
+    gap: 12px;
+
+    min-width: 200px;
+
+}
+
+/* ==========================================================
+   Common Buttons
+========================================================== */
+
+.icon-button,
+.profile-button {
+
+    width: 40px;
+
+    height: 40px;
+
+    border-radius: 50%;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    transition: var(--transition);
+
+}
+
+.icon-button:hover,
+.profile-button:hover {
+
+    background: var(--color-hover);
+
+}
+
+iconify-icon {
+
+    font-size: 24px;
+
+}
+
+
+/* ==========================================================
+   Create Button
+========================================================== */
+
+.create-button {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    height: 36px;
+
+    padding: 0 16px;
+
+    border-radius: 999px;
+
+    background: var(--color-hover);
+
+    transition: var(--transition);
+
+}
+
+.create-button:hover {
+
+    background: #e5e5e5;
+
+}
+
+
+/* ==========================================================
+   Profile
+========================================================== */
+
+.profile-image {
+
+    width: 32px;
+
+    height: 32px;
+
+    border-radius: 50%;
+
+    object-fit: cover;
+
+}
+
+
+/* ==========================================================
+   Responsive
+========================================================== */
+
+@media (max-width: 768px) {
+
+    .header-center {
+
+        margin: 0 16px;
+
+    }
+
+    .create-button span {
+
+        display: none;
+
+    }
+
+    .create-button {
+
+        width: 40px;
+
+        padding: 0;
+
+        justify-content: center;
+
+    }
+
+}
+
+@media (max-width: 640px) {
+
+    .search-form {
+
+        display: none;
+
+    }
+
+    .header-center {
+
+        flex: 0;
+
+        margin: 0;
+
+    }
+
+    #voiceSearchButton {
+
+        display: none;
+
+    }
+
+}
+
+
+/* ==========================================================
+   Main Layout
+========================================================== */
+
+.app-layout{
+
+    display:flex;
+
+    align-items:flex-start;
+
+}
+
+
+/* ==========================================================
+   Sidebar
+========================================================== */
+
+.app-sidebar {
+
+    width: 240px;
+
+    flex-shrink: 0;
+
+    height: calc(100vh - var(--header-height));
+
+    position: sticky;
+
+    top: var(--header-height);
+
+    overflow-y: auto;
+
+    background: var(--color-white);
+
+    padding: 12px 0;
+
+    scrollbar-width: thin;
+
+}
+
+
+/* ==========================================================
+   Sidebar Navigation
+========================================================== */
+
+.sidebar-navigation {
+
+    display: flex;
+
+    flex-direction: column;
+
+}
+
+
+/* ==========================================================
+   Sidebar Section
+========================================================== */
+
+.sidebar-section {
+
+    display: flex;
+
+    flex-direction: column;
+
+    padding: 4px 12px;
+
+}
+
+
+/* ==========================================================
+   Sidebar Link
+========================================================== */
+
+.sidebar-link {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 24px;
+
+    height: 40px;
+
+    padding: 0 12px;
+
+    border-radius: 10px;
+
+    font-size: 14px;
+
+    font-weight: 400;
+
+    color: var(--color-black);
+
+    transition: var(--transition);
+
+}
+
+.sidebar-link:hover {
+
+    background: var(--color-hover);
+
+}
+
+.sidebar-link.active {
+
+    background: #e5e5e5;
+
+    font-weight: 500;
+
+}
+
+
+/* ==========================================================
+   Sidebar Icons
+========================================================== */
+
+.sidebar-link iconify-icon {
+
+    font-size: 22px;
+
+    min-width: 24px;
+
+}
+
+
+/* ==========================================================
+   Sidebar Heading
+========================================================== */
+
+.sidebar-heading {
+
+    font-size: 16px;
+
+    font-weight: 500;
+
+    padding: 8px 12px;
+
+    color: var(--color-black);
+
+}
+
+
+/* ==========================================================
+   Divider
+========================================================== */
+
+.sidebar-divider {
+
+    border: none;
+
+    border-top: 1px solid #e5e5e5;
+
+    margin: 12px 0;
+
+}
+
+
+/* ==========================================================
+   Sidebar Footer
+========================================================== */
+
+.sidebar-footer {
+
+    padding: 16px;
+
+    font-size: 12px;
+
+    line-height: 1.6;
+
+    color: var(--color-text-secondary);
+
+}
+
+
+/* ==========================================================
+   Sidebar Scrollbar
+========================================================== */
+
+.app-sidebar::-webkit-scrollbar {
+
+    width: 8px;
+
+}
+
+.app-sidebar::-webkit-scrollbar-thumb {
+
+    background: #cfcfcf;
+
+    border-radius: 999px;
+
+}
+
+.app-sidebar::-webkit-scrollbar-thumb:hover {
+
+    background: #b0b0b0;
+
+}
+
+
+/* ==========================================================
+   Categories
+========================================================== */
+
+.main-content {
+
+    flex: 1;
+
+    overflow: hidden;
+
+}
+
+.category-section {
+
+    position: sticky;
+
+    top: var(--header-height);
+
+    z-index: 100;
+
+    background: var(--color-white);
+
+    width: 100%;
+
+    padding: 12px 24px;
+
+    border-bottom: 1px solid #e5e5e5;
+
+}
+
+.category-list {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    width: 100%;
+
+    overflow-x: auto;
+
+    overflow-y: hidden;
+
+    white-space: nowrap;
+
+    scrollbar-width: none;
+
+}
+
+.category-list::-webkit-scrollbar {
+
+    display: none;
+
+}
+
+.category-chip {
+
+    flex-shrink: 0;
+
+    height: 32px;
+
+    padding: 0 14px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    background: var(--color-hover);
+
+    color: var(--color-black);
+
+    font-size: 14px;
+
+    font-weight: 500;
+
+    cursor: pointer;
+
+    transition: var(--transition);
+
+}
+
+.category-chip:hover {
+
+    background: #e5e5e5;
+
+}
+
+.category-chip.active {
+
+    background: var(--color-black);
+
+    color: var(--color-white);
+
+}
+

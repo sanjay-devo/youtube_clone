@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <!-- Title -->
+    <title>YouTube Clone</title>
+
+    
+    <link
+        rel="preconnect"
+        href="https://fonts.googleapis.com">
+
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+
+    
+    <link
+        rel="stylesheet"
+        href="style.css">
+
+</head>
+
+<body>
+
+    <!-- Start Header -->
+
+<header class="app-header">
+
+    <!-- Left Section -->
+    <div class="header-left">
+
+        <button
+            id="menuButton"
+            class="icon-button"
+            type="button"
+            aria-label="Open navigation menu">
+
+            <iconify-icon icon="mdi:menu"></iconify-icon>
+
+        </button>
+
+        <a
+            href="/"
+            class="brand"
+            aria-label="YouTube Home">
+
+            <img
+                src="assets/images/logo.svg"
+                alt="YouTube Logo"
+                class="brand-logo">
+
+        </a>
+
+    </div>
+
+    <!-- Center Section -->
+    <div class="header-center">
+
+        <form
+            id="searchForm"
+            class="search-form"
+            role="search"
+            autocomplete="off">
+
+            <label
+                class="visually-hidden"
+                for="searchInput">
+
+                Search
+
+            </label>
+
+            <input
+                id="searchInput"
+                class="search-input"
+                type="search"
+                placeholder="Search"
+                spellcheck="false"
+                aria-label="Search videos">
+
+            <button
+                id="searchButton"
+                class="search-button"
+                type="submit"
+                aria-label="Search">
+
+                <iconify-icon icon="mdi:magnify"></iconify-icon>
+
+            </button>
+
+        </form>
+
+        <button
+            id="voiceSearchButton"
+            class="icon-button"
+            type="button"
+            aria-label="Voice Search">
+
+            <iconify-icon icon="mdi:microphone"></iconify-icon>
+
+        </button>
+
+    </div>
+
+    <!-- Right Section -->
+    <div class="header-right">
+
+        <button
+            id="createButton"
+            class="create-button"
+            type="button"
+            aria-label="Create">
+
+            <iconify-icon icon="mdi:plus"></iconify-icon>
+
+            <span>Create</span>
+
+        </button>
+
+        <button
+            id="notificationButton"
+            class="icon-button"
+            type="button"
+            aria-label="Notifications">
+
+            <iconify-icon icon="mdi:bell-outline"></iconify-icon>
+
+        </button>
+
+        <button
+            id="profileButton"
+            class="profile-button"
+            type="button"
+            aria-label="Profile">
+
+            <iconify-icon
+               icon="clarity:avatar-solid"
+               class="profile-icon">
+            </iconify-icon>  
+
+        </button>
+
+    </div>
+
+</header>
+
+    <!-- End Header -->
+
+   <!-- Main Layout -->
+
+<div class="app-layout">
+
+    <!-- Sidebar -->
+
+    <!-- Sidebar -->
+
+<aside
+    class="app-sidebar"
+    aria-label="Sidebar Navigation">
+
+    <nav class="sidebar-navigation">
+
+        <!-- Primary Navigation -->
+
+        <section class="sidebar-section">
+
+            <a
+                href="#"
+                class="sidebar-link active">
+
+                <iconify-icon icon="mdi:home"></iconify-icon>
+
+                <span>Home</span>
+
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link">
+
+                <iconify-icon icon="mdi:play-box-multiple-outline"></iconify-icon>
+
+                <span>Shorts</span>
+
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link">
+
+                <iconify-icon icon="mdi:youtube-subscription"></iconify-icon>
+
+                <span>Subscriptions</span>
+
+            </a>
+
+        </section>
+
+        <hr class="sidebar-divider">
+
+        <!-- You -->
+
+        <section class="sidebar-section">
+
+            <h3 class="sidebar-heading">
+
+                You
+
+            </h3>
+
+            <a
+                href="#"
+                class="sidebar-link">
+
+                <iconify-icon icon="mdi:account-circle-outline"></iconify-icon>
+
+                <span>Your Channel</span>
+
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link">
+
+                <iconify-icon icon="mdi:history"></iconify-icon>
+
+                <span>History</span>
+
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link">
+
+                <iconify-icon icon="mdi:playlist-play"></iconify-icon>
+
+                <span>Playlists</span>
+
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link">
+
+                <iconify-icon icon="mdi:video-outline"></iconify-icon>
+
+                <span>Your Videos</span>
+
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link">
+
+                <iconify-icon icon="mdi:clock-outline"></iconify-icon>
+
+                <span>Watch Later</span>
+
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link">
+
+                <iconify-icon icon="mdi:thumb-up-outline"></iconify-icon>
+
+                <span>Liked Videos</span>
+
+            </a>
+
+        </section>
+
+        <hr class="sidebar-divider">
+
+        <!-- Explore -->
+
+        <section class="sidebar-section">
+
+            <h3 class="sidebar-heading">
+
+                Explore
+
+            </h3>
+
+            <a
+                href="#"
+                class="sidebar-link">
+
+                <iconify-icon icon="mdi:trending-up"></iconify-icon>
+
+                <span>Trending</span>
+
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link">
+
+                <iconify-icon icon="mdi:music"></iconify-icon>
+
+                <span>Music</span>
+
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link">
+
+                <iconify-icon icon="mdi:movie-open-outline"></iconify-icon>
+
+                <span>Movies</span>
+
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link">
+
+                <iconify-icon icon="mdi:gamepad-variant-outline"></iconify-icon>
+
+                <span>Gaming</span>
+
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link">
+
+                <iconify-icon icon="mdi:newspaper-variant-outline"></iconify-icon>
+
+                <span>News</span>
+
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link">
+
+                <iconify-icon icon="mdi:trophy-outline"></iconify-icon>
+
+                <span>Sports</span>
+
+            </a>
+
+        </section>
+
+        <hr class="sidebar-divider">
+
+        <!-- More From YouTube -->
+
+        <section class="sidebar-section">
+
+            <h3 class="sidebar-heading">
+
+                More from YouTube
+
+            </h3>
+
+            <a
+                href="#"
+                class="sidebar-link">
+
+                <iconify-icon icon="mdi:youtube"></iconify-icon>
+
+                <span>YouTube Premium</span>
+
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link">
+
+                <iconify-icon icon="mdi:youtube-studio"></iconify-icon>
+
+                <span>YouTube Studio</span>
+
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link">
+
+                <iconify-icon icon="mdi:music-circle"></iconify-icon>
+
+                <span>YouTube Music</span>
+
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link">
+
+                <iconify-icon icon="mdi:youtube-tv"></iconify-icon>
+
+                <span>YouTube Kids</span>
+
+            </a>
+
+        </section>
+
+        <hr class="sidebar-divider">
+
+        <!-- Settings -->
+
+        <section class="sidebar-section">
+
+            <a
+                href="#"
+                class="sidebar-link">
+
+                <iconify-icon icon="mdi:cog-outline"></iconify-icon>
+
+                <span>Settings</span>
+
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link">
+
+                <iconify-icon icon="mdi:flag-outline"></iconify-icon>
+
+                <span>Report History</span>
+
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link">
+
+                <iconify-icon icon="mdi:help-circle-outline"></iconify-icon>
+
+                <span>Help</span>
+
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link">
+
+                <iconify-icon icon="mdi:message-alert-outline"></iconify-icon>
+
+                <span>Send Feedback</span>
+
+            </a>
+
+        </section>
+
+        <hr class="sidebar-divider">
+
+        <!-- Footer -->
+
+        <footer class="sidebar-footer">
+
+            <p>
+
+                © 2026 YouTube Clone
+
+            </p>
+
+        </footer>
+
+    </nav>
+
+</aside>
+
+    <!-- Main -->
+
+<main class="main-content">
+
+    <!-- Categories -->
+
+    <section
+        class="category-section"
+        aria-label="Video Categories">
+
+        <div class="category-list">
+
+            <button class="category-chip active">All</button>
+            <button class="category-chip">Music</button>
+            <button class="category-chip">Gaming</button>
+            <button class="category-chip">Live</button>
+            <button class="category-chip">News</button>
+            <button class="category-chip">Movies</button>
+            <button class="category-chip">Programming</button>
+            <button class="category-chip">Cricket</button>
+            <button class="category-chip">AI</button>
+            <button class="category-chip">Podcasts</button>
+            <button class="category-chip">Recently Uploaded</button>
+            <button class="category-chip">Watched</button>
+
+        </div>
+
+    </section>
+
+    <!-- Video Grid -->
+
+    <section class="video-section">
+
+    </section>
+
+</main>
+
+
+</div>
+
+<script src="https://code.iconify.design/iconify-icon/2.3.0/iconify-icon.min.js"></script>
+<script src="script.js"></script>
+
+
+</body>
+
+</html>
