@@ -103,6 +103,12 @@
 
         </form>
 
+        <div
+            id="searchSuggestions"
+            class="search-suggestions"
+            role="listbox"
+            hidden></div>
+
         <button
             id="voiceSearchButton"
             class="icon-button"
@@ -127,6 +133,17 @@
             <iconify-icon icon="mdi:plus"></iconify-icon>
 
             <span>Create</span>
+
+        </button>
+
+        <button
+            id="themeToggle"
+            class="icon-button"
+            type="button"
+            aria-label="Toggle dark mode"
+            aria-pressed="false">
+
+            <iconify-icon icon="mdi:white-balance-sunny"></iconify-icon>
 
         </button>
 
@@ -179,7 +196,8 @@
 
             <a
                 href="#"
-                class="sidebar-link active">
+                class="sidebar-link active"
+                data-view="home">
 
                 <iconify-icon icon="mdi:home"></iconify-icon>
 
@@ -199,7 +217,8 @@
 
             <a
                 href="#"
-                class="sidebar-link">
+                class="sidebar-link"
+                data-view="subscriptions">
 
                 <iconify-icon icon="mdi:youtube-subscription"></iconify-icon>
 
@@ -223,7 +242,8 @@
 
             <a
                 href="#"
-                class="sidebar-link">
+                class="sidebar-link"
+                data-view="channel">
 
                 <iconify-icon icon="mdi:account-circle-outline"></iconify-icon>
 
@@ -233,7 +253,8 @@
 
             <a
                 href="#"
-                class="sidebar-link">
+                class="sidebar-link"
+                data-view="history">
 
                 <iconify-icon icon="mdi:history"></iconify-icon>
 
@@ -263,7 +284,8 @@
 
             <a
                 href="#"
-                class="sidebar-link">
+                class="sidebar-link"
+                data-view="watchLater">
 
                 <iconify-icon icon="mdi:clock-outline"></iconify-icon>
 
@@ -273,7 +295,8 @@
 
             <a
                 href="#"
-                class="sidebar-link">
+                class="sidebar-link"
+                data-view="likedVideos">
 
                 <iconify-icon icon="mdi:thumb-up-outline"></iconify-icon>
 
@@ -487,30 +510,17 @@
         class="category-section"
         aria-label="Video Categories">
 
-        <div class="category-list">
-
-            <button class="category-chip active">All</button>
-            <button class="category-chip">Music</button>
-            <button class="category-chip">Gaming</button>
-            <button class="category-chip">Live</button>
-            <button class="category-chip">News</button>
-            <button class="category-chip">Movies</button>
-            <button class="category-chip">Programming</button>
-            <button class="category-chip">Cricket</button>
-            <button class="category-chip">AI</button>
-            <button class="category-chip">Podcasts</button>
-            <button class="category-chip">Recently Uploaded</button>
-            <button class="category-chip">Watched</button>
-
-        </div>
+        <div class="category-list" id="categoryList"></div>
 
     </section>
+
+    <div id="pageStatus" class="page-status" role="status" aria-live="polite"></div>
+
+    <section id="watchPanel" class="watch-panel" hidden></section>
 
     <!-- Video Grid -->
 
-    <section class="video-section">
-
-    </section>
+    <section class="video-section" id="videoSection" aria-label="Video feed"></section>
 
 </main>
 
@@ -518,7 +528,7 @@
 </div>
 
 <script src="https://code.iconify.design/iconify-icon/2.3.0/iconify-icon.min.js"></script>
-<script src="script.js"></script>
+<script type="module" src="script.js"></script>
 
 
 </body>
