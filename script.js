@@ -322,6 +322,7 @@ function observeDatabase() {
     renderFeed();
     renderStatus();
     document.body.classList.remove('loading');
+    initializeRouter();
   }, handleDatabaseError);
 }
 
@@ -530,8 +531,148 @@ function createVideoCard(video) {
       </div>
     </div>`;
 
-  card.addEventListener('click', () => openVideo(video.videoId));
+  card.addEventListener('click', () => navigateToVideo(video.videoId));
   return card;
+}
+
+function parseVideoIdFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get('v');
+}
+
+function buildWatchUrl(videoId) {
+  return `/watch?v=${encodeURIComponent(videoId)}`;
+}
+
+function navigateHome(replace = false) {
+  if (replace) {
+    history.replaceState({}, '', '/');
+  } else {
+    history.pushState({}, '', '/');
+  }
+
+  state.currentVideo = null;
+  state.descriptionExpanded = false;
+  state.currentView = 'home';
+  elements.watchPanel.hidden = true;
+  renderFeed();
+  renderStatus();
+}
+
+function renderNotFoundPage(videoId) {
+  state.currentVideo = null;
+  elements.watchPanel.hidden = false;
+  elements.watchPanel.innerHTML = `
+    <div class="watch-grid not-found-page">
+      <div class="not-found-message">
+        <h1>Video not found</h1>
+        <p>We could not find a video for <strong>${videoId || 'this URL'}</strong>.</p>
+        <button type="button" id="backHomeButton">Back to Home</button>
+      </div>
+    </div>`;
+  const backButton = elements.watchPanel.querySelector('#backHomeButton');
+  if (backButton) {
+    backButton.addEventListener('click', () => navigateHome());
+  }
+}
+
+function openVideo(videoId, options = {}) {
+  const { updateHistory = true, replaceState = false, scrollTop = false } = options;
+  const video = state.videos.find((item) => item.videoId === videoId);
+  if (!video) {
+    if (updateHistory) {
+      if (replaceState) history.replaceState({}, '', buildWatchUrl(videoId));
+      else history.pushState({}, '', buildWatchUrl(videoId));
+    }
+    renderNotFoundPage(videoId);
+    return;
+  }
+
+  if (updateHistory) {
+    const url = buildWatchUrl(videoId);
+    if (replaceState) {
+      history.replaceState({ videoId }, '', url);
+    } else {
+      history.pushState({ videoId }, '', url);
+    }
+  }
+
+  if (scrollTop) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  const prevPlayer = document.querySelector('#player');
+  if (prevPlayer && typeof prevPlayer._cleanup === 'function') {
+    try { prevPlayer._cleanup(); } catch (e) {}
+    try { prevPlayer.pause(); } catch (e) {}
+  }
+
+  state.currentVideo = video;
+  state.descriptionExpanded = false;
+  addToList('history', video.videoId);
+  renderWatchPanel(video);
+  renderFeed();
+  renderStatus();
+}
+
+function navigateToVideo(videoId) {
+  openVideo(videoId, { updateHistory: true, scrollTop: true });
+}
+
+function handleRouteChange(replace = false) {
+  const videoId = parseVideoIdFromUrl();
+  if (videoId) {
+    const video = state.videos.find((item) => item.videoId === videoId);
+    if (video) {
+      openVideo(video.videoId, { updateHistory: false, replaceState: replace, scrollTop: true });
+      return;
+    }
+    renderNotFoundPage(videoId);
+    return;
+  }
+
+  navigateHome(replace);
+}
+
+let routerInitialized = false;
+
+function shareVideo(videoId) {
+  const url = `${window.location.origin}${buildWatchUrl(videoId)}`;
+  const title = state.currentVideo?.title || 'YouTube Clone video';
+  const text = `Watch ${title} on YouTube Clone`;
+
+  if (navigator.share) {
+    navigator.share({ title, text, url }).catch(() => {
+      navigator.clipboard.writeText(url).catch(() => {});
+    });
+    return;
+  }
+
+  navigator.clipboard.writeText(url).catch(() => {}).then(() => {
+    showToast('Video link copied to clipboard');
+  });
+}
+
+function showToast(message) {
+  let toast = document.querySelector('.app-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.className = 'app-toast';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = message;
+  toast.classList.add('visible');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => {
+    toast.classList.remove('visible');
+  }, 2000);
+}
+
+function initializeRouter() {
+  if (routerInitialized) return;
+  routerInitialized = true;
+  window.addEventListener('popstate', () => handleRouteChange(true));
+  handleRouteChange(true);
 }
 
 function renderSkeletons() {
@@ -553,26 +694,6 @@ function renderSkeletons() {
     grid.appendChild(card);
   });
   elements.videoSection.appendChild(grid);
-}
-
-function openVideo(videoId) {
-  // cleanup previous player listeners if present
-  const prevPlayer = document.querySelector('#player');
-  if (prevPlayer && typeof prevPlayer._cleanup === 'function') {
-    try { prevPlayer._cleanup(); } catch (e) {}
-    try { prevPlayer.pause(); } catch (e) {}
-  }
-
-  const video = state.videos.find((item) => item.videoId === videoId);
-  if (!video) return;
-
-  state.currentVideo = video;
-  state.descriptionExpanded = false;
-  // record history immediately; views update after 5s of actual playback
-  addToList('history', video.videoId);
-  renderWatchPanel(video);
-  renderFeed();
-  renderStatus();
 }
 
 function renderWatchPanel(video) {
@@ -672,10 +793,11 @@ function renderWatchPanel(video) {
     </div>`;
 
   elements.watchPanel.querySelectorAll('[data-video-id]').forEach((card) => {
-    card.addEventListener('click', () => openVideo(card.dataset.videoId));
+    card.addEventListener('click', () => navigateToVideo(card.dataset.videoId));
   });
 
   elements.watchPanel.querySelector('[data-action="like"]').addEventListener('click', () => toggleLike(video.videoId));
+  elements.watchPanel.querySelector('[data-action="share"]').addEventListener('click', () => shareVideo(video.videoId));
   elements.watchPanel.querySelector('[data-action="save"]').addEventListener('click', () => toggleWatchLater(video.videoId));
   elements.watchPanel.querySelector('#subscribeButton').addEventListener('click', () => toggleSubscription(channel.channelId));
   elements.watchPanel.querySelector('#descriptionToggle').addEventListener('click', () => {
@@ -978,12 +1100,12 @@ function playNext(currentId) {
   if (!current) return;
   const related = state.videos.filter((v) => v.category === current.category && v.videoId !== currentId);
   if (related.length) {
-    openVideo(related[0].videoId);
+    navigateToVideo(related[0].videoId);
     return;
   }
   const idx = state.videos.findIndex((v) => v.videoId === currentId);
   if (idx >= 0 && idx < state.videos.length - 1) {
-    openVideo(state.videos[idx + 1].videoId);
+    navigateToVideo(state.videos[idx + 1].videoId);
   }
 }
 
@@ -1060,7 +1182,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     searchForm: document.getElementById('searchForm'),
     searchSuggestions: document.getElementById('searchSuggestions'),
     themeToggle: document.getElementById('themeToggle'),
-    menuButton: document.getElementById('menuButton')
+    menuButton: document.getElementById('menuButton'),
+    brandLink: document.querySelector('.brand')
   };
 
   // apply saved theme and attach handlers
@@ -1074,6 +1197,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     applyTheme(next);
     persistTheme(next);
   });
+  if (elements.brandLink) {
+    elements.brandLink.addEventListener('click', (event) => {
+      event.preventDefault();
+      navigateHome();
+    });
+  }
 
   // network status
   window.addEventListener('online', updateConnectionStatus);
