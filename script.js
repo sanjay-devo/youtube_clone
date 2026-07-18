@@ -60,6 +60,37 @@ function persistTheme(theme) {
   update(ref(db, `settings/${userId}`), { theme });
 }
 
+function normalizeMediaUrl(url, mediaType) {
+  const source = String(url || '').trim();
+  if (!source) return source;
+
+  const isDrive = /(?:https?:\/\/)?drive\.google\.com/i.test(source);
+  if (!isDrive) return source;
+
+  if (mediaType === 'video' && /\/file\/d\/[^\/\?#]+\/preview(?:[?#].*)?$/i.test(source)) {
+    return source;
+  }
+
+  if ((mediaType === 'image' || mediaType === 'avatar') && /\/thumbnail\?id=[^&\?#]+(?:&sz=\w+)?(?:[&#].*)?$/i.test(source)) {
+    return source;
+  }
+
+  const driveMatch = source.match(/(?:https?:\/\/)?drive\.google\.com\/(?:file\/d\/([^\/\?#]+)|open\?id=([^&\?#]+)|uc\?(?:export=download&)?id=([^&\?#]+))(?:[\/\?#].*)?$/i);
+  const fileId = driveMatch && (driveMatch[1] || driveMatch[2] || driveMatch[3]);
+  if (!fileId) return source;
+
+  switch (mediaType) {
+    case 'image':
+      return `https://drive.google.com/thumbnail?id=${fileId}&sz=w1280`;
+    case 'avatar':
+      return `https://drive.google.com/thumbnail?id=${fileId}&sz=w256`;
+    case 'video':
+      return `https://drive.google.com/file/d/${fileId}/preview`;
+    default:
+      return source;
+  }
+}
+
 function getVideoSource(videoUrl) {
   const url = String(videoUrl || '').trim();
   if (!url) {
@@ -515,11 +546,11 @@ function createVideoCard(video) {
   card.className = 'video-card';
   card.innerHTML = `
     <div class="video-thumbnail">
-      <img src="${video.thumbnail}" alt="${video.title}" loading="lazy">
+      <img src="${normalizeMediaUrl(video.thumbnail, 'image')}" alt="${video.title}" loading="lazy">
       <span class="video-duration">${video.duration}</span>
     </div>
     <div class="video-content">
-      <img src="${video.channelAvatar}" alt="${video.channelName}" class="channel-avatar" loading="lazy">
+      <img src="${normalizeMediaUrl(video.channelAvatar, 'avatar')}" alt="${video.channelName}" class="channel-avatar" loading="lazy">
       <div class="video-details">
         <h3 class="video-title">${video.title}</h3>
         <p class="video-channel">${video.channelName}${video.verified ? ' <span class="verified-badge">✓</span>' : ''}</p>
@@ -704,11 +735,11 @@ function renderWatchPanel(video) {
   const subscribed = channel ? isSubscribed(channel.channelId) : false;
 
   elements.watchPanel.hidden = false;
-  const source = getVideoSource(video.videoUrl);
+  const source = getVideoSource(normalizeMediaUrl(video.videoUrl, 'video'));
   const hasUrl = !!source.url;
   const playerMarkup = hasUrl
     ? source.type === 'mp4'
-      ? `<video id="player" playsinline preload="metadata" poster="${video.thumbnail}"></video>`
+      ? `<video id="player" playsinline preload="metadata" poster="${normalizeMediaUrl(video.thumbnail, 'image')}"></video>`
       : `<iframe id="player" src="${source.url}" title="${video.title}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
     : `<div class="video-unavailable">Video unavailable</div>`;
 
@@ -734,7 +765,7 @@ function renderWatchPanel(video) {
             <button type="button" data-action="more"> <iconify-icon icon="mdi:dots-vertical"></iconify-icon> More</button>
           </div>
           <div class="channel-card">
-            <img src="${channel?.avatar || video.channelAvatar}" alt="${channel?.channelName || video.channelName}" class="channel-avatar" loading="lazy">
+            <img src="${normalizeMediaUrl(channel?.avatar || video.channelAvatar, 'avatar')}" alt="${channel?.channelName || video.channelName}" class="channel-avatar" loading="lazy">
             <div class="channel-meta">
               <h3>${channel?.channelName || video.channelName}${channel?.verified ? ' <span class="verified-badge">✓</span>' : video.verified ? ' <span class="verified-badge">✓</span>' : ''}</h3>
               <p>${channel?.subscribers ? `${formatViewCount(channel.subscribers)} subscribers` : ''}</p>
@@ -779,7 +810,7 @@ function renderWatchPanel(video) {
           ${relatedVideos.map((item) => `
             <div class="related-card" data-video-id="${item.videoId}">
               <div class="related-thumb">
-                <img src="${item.thumbnail}" alt="${item.title}" loading="lazy">
+                <img src="${normalizeMediaUrl(item.thumbnail, 'image')}" alt="${item.title}" loading="lazy">
                 <span class="related-duration">${item.duration}</span>
               </div>
               <div class="related-info">
