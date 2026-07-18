@@ -15,6 +15,7 @@ const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 const userId = 'demoUser';
 
+// application state (Firebase is the single source of truth)
 const state = {
   categories: [],
   videos: [],
@@ -26,99 +27,27 @@ const state = {
   watchLater: [],
   likedVideos: [],
   subscriptions: [],
+  settings: {},
   searchHistory: [],
   recentSearches: [],
+  loading: true,
+  error: null,
   currentView: 'home',
   currentCategory: 'All',
   searchTerm: '',
   currentVideo: null,
-  loading: true,
-  error: '',
-  offline: !navigator.onLine,
-  theme: 'light'
+  offline: false
 };
 
-const elements = {
-  categoryList: document.getElementById('categoryList'),
-  videoSection: document.getElementById('videoSection'),
-  watchPanel: document.getElementById('watchPanel'),
-  searchForm: document.getElementById('searchForm'),
-  searchInput: document.getElementById('searchInput'),
-  searchSuggestions: document.getElementById('searchSuggestions'),
-  pageStatus: document.getElementById('pageStatus'),
-  menuButton: document.getElementById('menuButton'),
-  sidebar: document.querySelector('.app-sidebar'),
-  themeToggle: document.getElementById('themeToggle'),
-  sidebarLinks: Array.from(document.querySelectorAll('.sidebar-link'))
-};
-
-init();
-
-function init() {
-  bindEvents();
-  applyTheme(loadTheme());
-  updateConnectionStatus();
-  ensureSeedData().catch(handleDatabaseError);
-  observeDatabase();
-  observeUserState();
-}
-
-function bindEvents() {
-  elements.searchForm.addEventListener('submit', handleSearchSubmit);
-  elements.searchInput.addEventListener('input', handleSearchInput);
-  elements.searchInput.addEventListener('focus', () => renderSuggestions());
-  document.addEventListener('click', handleOutsideClick);
-  elements.menuButton.addEventListener('click', toggleSidebar);
-  elements.themeToggle.addEventListener('click', toggleTheme);
-  elements.sidebarLinks.forEach((link) => {
-    link.addEventListener('click', (event) => {
-      event.preventDefault();
-      setActiveView(link.dataset.view || 'home');
-    });
-  });
-  elements.categoryList.addEventListener('wheel', handleCategoryWheel, { passive: false });
-  window.addEventListener('online', updateConnectionStatus);
-  window.addEventListener('offline', updateConnectionStatus);
-}
-
-function handleOutsideClick(event) {
-  if (!elements.searchSuggestions.contains(event.target) && event.target !== elements.searchInput) {
-    elements.searchSuggestions.hidden = true;
-  }
-}
-
-function toggleSidebar() {
-  elements.sidebar.classList.toggle('open');
-}
-
-function toggleTheme() {
-  const nextTheme = state.theme === 'dark' ? 'light' : 'dark';
-  applyTheme(nextTheme);
-  persistTheme(nextTheme);
-}
-
-function setActiveView(view) {
-  state.currentView = view;
-  elements.sidebarLinks.forEach((link) => {
-    link.classList.toggle('active', link.dataset.view === view);
-  });
-  renderFeed();
-  renderStatus();
-  if (state.currentVideo) {
-    renderWatchPanel(state.currentVideo);
-  } else {
-    elements.watchPanel.hidden = true;
-  }
-}
+// DOM element references - populated on DOMContentLoaded
+let elements = {};
 
 function applyTheme(theme) {
-  state.theme = theme;
-  document.body.classList.toggle('dark', theme === 'dark');
-  elements.themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
-  const icon = elements.themeToggle.querySelector('iconify-icon');
-  if (icon) {
-    icon.setAttribute('icon', theme === 'dark' ? 'mdi:weather-night' : 'mdi:white-balance-sunny');
-  }
+  if (theme === 'dark') document.body.classList.add('dark'); else document.body.classList.remove('dark');
+  const toggle = document.getElementById('themeToggle');
+  if (!toggle) return;
+  const icon = toggle.querySelector('iconify-icon');
+  if (icon) icon.setAttribute('icon', theme === 'dark' ? 'mdi:weather-night' : 'mdi:white-balance-sunny');
 }
 
 function loadTheme() {
@@ -128,6 +57,31 @@ function loadTheme() {
 function persistTheme(theme) {
   localStorage.setItem('youtube-clone-theme', theme);
   update(ref(db, `settings/${userId}`), { theme });
+}
+
+function getVideoSource(videoUrl) {
+  const url = String(videoUrl || '').trim();
+  if (!url) {
+    return { type: 'mp4', url: '' };
+  }
+
+  const driveMatch = url.match(/drive\.google\.com\/(?:file\/d\/([^\/\?&]+)|open\?id=([^&]+)|uc\?export=download&id=([^&]+))/i);
+  if (driveMatch) {
+    const fileId = driveMatch[1] || driveMatch[2] || driveMatch[3];
+    if (fileId) {
+      return {
+        type: 'drive',
+        url: `https://drive.google.com/file/d/${fileId}/preview`
+      };
+    }
+  }
+
+  const mp4Regex = /\.(mp4|m4v)(?:[?#].*)?$/i;
+  if (mp4Regex.test(url)) {
+    return { type: 'mp4', url };
+  }
+
+  return { type: 'mp4', url };
 }
 
 async function ensureSeedData() {
@@ -183,6 +137,7 @@ async function ensureSeedData() {
     videos: {
       'video-1': {
         videoId: 'video-1',
+        videoUrl: 'https://drive.google.com/uc?export=download&id=19pc604UJIkbg9-4MgXv7WbK-OBK_qw3-',
         title: 'Designing a lightning-fast UI system',
         description: 'A deep dive into performant patterns, minimal bundles, and resilient component architecture.',
         thumbnail: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=80',
@@ -198,6 +153,7 @@ async function ensureSeedData() {
       },
       'video-2': {
         videoId: 'video-2',
+        videoUrl: 'https://drive.google.com/uc?export=download&id=19pc604UJIkbg9-4MgXv7WbK-OBK_qw3-',
         title: 'A cinematic nighttime city edit',
         description: 'Watch how a short-form cinematic edit comes together from storyboard to final colour grade.',
         thumbnail: 'https://images.unsplash.com/photo-1494526585095-c41746248156?auto=format&fit=crop&w=900&q=80',
@@ -213,6 +169,7 @@ async function ensureSeedData() {
       },
       'video-3': {
         videoId: 'video-3',
+        videoUrl: 'https://drive.google.com/uc?export=download&id=19pc604UJIkbg9-4MgXv7WbK-OBK_qw3-',
         title: 'Live match highlights and analysis',
         description: 'A full recap of a thrilling match with expert commentary.',
         thumbnail: 'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=900&q=80',
@@ -228,6 +185,7 @@ async function ensureSeedData() {
       },
       'video-4': {
         videoId: 'video-4',
+        videoUrl: 'https://drive.google.com/uc?export=download&id=19pc604UJIkbg9-4MgXv7WbK-OBK_qw3-',
         title: 'How AI assistants are changing search',
         description: 'An overview of current AI search experiences and what it means for publishers.',
         thumbnail: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=900&q=80',
@@ -243,6 +201,7 @@ async function ensureSeedData() {
       },
       'video-5': {
         videoId: 'video-5',
+        videoUrl: 'https://drive.google.com/uc?export=download&id=19pc604UJIkbg9-4MgXv7WbK-OBK_qw3-',
         title: 'Studio session: ambient music for focus',
         description: 'A smooth soundtrack for focused work and calm evenings.',
         thumbnail: 'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=900&q=80',
@@ -258,6 +217,7 @@ async function ensureSeedData() {
       },
       'video-6': {
         videoId: 'video-6',
+        videoUrl: 'https://drive.google.com/uc?export=download&id=19pc604UJIkbg9-4MgXv7WbK-OBK_qw3-',
         title: 'Behind the scenes of a live game stream',
         description: 'See how a gaming stream is planned, produced, and delivered to an audience.',
         thumbnail: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=900&q=80',
@@ -327,7 +287,7 @@ async function ensureSeedData() {
 }
 
 function observeDatabase() {
-  onValue(ref(db), (snapshot) => {
+  onValue(ref(db), async (snapshot) => {
     const data = snapshot.val() || {};
     state.categories = toArray(data.categories);
     state.videos = toArray(data.videos);
@@ -362,6 +322,8 @@ function observeDatabase() {
     renderStatus();
   }, handleDatabaseError);
 }
+
+// removed automatic videoUrl population to keep Firebase as single source of truth.
 
 function observeUserState() {
   onValue(ref(db, `users/${userId}`), (snapshot) => {
@@ -571,12 +533,19 @@ function renderSkeletons() {
 }
 
 function openVideo(videoId) {
+  // cleanup previous player listeners if present
+  const prevPlayer = document.querySelector('#player');
+  if (prevPlayer && typeof prevPlayer._cleanup === 'function') {
+    try { prevPlayer._cleanup(); } catch (e) {}
+    try { prevPlayer.pause(); } catch (e) {}
+  }
+
   const video = state.videos.find((item) => item.videoId === videoId);
   if (!video) return;
 
   state.currentVideo = video;
+  // record history immediately; views update after 5s of actual playback
   addToList('history', video.videoId);
-  incrementViewCount(video.videoId);
   renderWatchPanel(video);
   renderFeed();
   renderStatus();
@@ -588,10 +557,20 @@ function renderWatchPanel(video) {
   const comments = state.comments[video.videoId] || [];
 
   elements.watchPanel.hidden = false;
+  const source = getVideoSource(video.videoUrl);
+  const hasUrl = !!source.url;
+  const playerMarkup = hasUrl
+    ? source.type === 'mp4'
+      ? `<video id="player" playsinline preload="metadata" poster="${video.thumbnail}"></video>`
+      : `<iframe id="player" src="${source.url}" title="${video.title}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
+    : `<div class="video-unavailable">Video unavailable</div>`;
+
   elements.watchPanel.innerHTML = `
     <div class="watch-grid">
       <div>
-        <div class="video-player">${video.title}</div>
+        <div class="video-player">
+          ${playerMarkup}
+        </div>
         <div class="watch-details">
           <h1>${video.title}</h1>
           <div class="meta-row">
@@ -603,6 +582,18 @@ function renderWatchPanel(video) {
             <button type="button" data-action="like">👍 ${likes}</button>
             <button type="button" data-action="watch-later">${state.watchLater.includes(video.videoId) ? '✓ ' : ''}Watch later</button>
             <button type="button" data-action="share">Share</button>
+            <button type="button" id="pipButton">PiP</button>
+            <button type="button" id="theaterButton">Theater</button>
+            <button type="button" id="miniButton">Mini</button>
+            <label for="speedSelect">Speed</label>
+            <select id="speedSelect" aria-label="Playback speed">
+              <option value="0.5">0.5x</option>
+              <option value="0.75">0.75x</option>
+              <option value="1" selected>1x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+            </select>
           </div>
           <p>${video.description}</p>
           <form class="comment-form" id="commentForm">
@@ -612,8 +603,11 @@ function renderWatchPanel(video) {
           </form>
           <div class="comments-list">
             ${comments.map((comment) => `
-              <div class="comment-card">
-                <strong>${comment.author}</strong>
+              <div class="comment-card" data-comment-id="${comment.id}">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong>${comment.author}</strong>
+                  ${comment.author === 'Demo Viewer' ? '<button class="delete-comment" aria-label="Delete comment">Delete</button>' : ''}
+                </div>
                 <p>${comment.text}</p>
               </div>`).join('')}
           </div>
@@ -646,6 +640,81 @@ function renderWatchPanel(video) {
     const text = document.getElementById('commentText').value.trim();
     if (!author || !text) return;
     addComment(video.videoId, author, text);
+  });
+
+  // comment delete handlers
+  elements.watchPanel.querySelectorAll('.delete-comment').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      const card = e.target.closest('.comment-card');
+      const commentId = card.dataset.commentId;
+      deleteComment(video.videoId, commentId);
+    });
+  });
+
+  // player setup
+  const player = elements.watchPanel.querySelector('#player');
+  if (player) {
+    try {
+      if (!navigator.onLine) {
+        showPlayerMessage('You are offline. Video may not load.');
+      }
+      if (source.type === 'mp4') {
+        player.src = source.url;
+        setupPlayer(player, video);
+      } else if (source.type === 'drive') {
+        player.src = source.url;
+        clearPlayerMessage();
+      }
+    } catch (err) {
+      console.error('Failed to initialize player source', err);
+      showPlayerMessage('Video unavailable');
+    }
+  } else {
+    clearPlayerMessage();
+  }
+
+  // PiP / theater / mini handlers
+  const pipButton = elements.watchPanel.querySelector('#pipButton');
+  const theaterButton = elements.watchPanel.querySelector('#theaterButton');
+  const miniButton = elements.watchPanel.querySelector('#miniButton');
+  const speedSelect = elements.watchPanel.querySelector('#speedSelect');
+  if (speedSelect && source.type !== 'mp4') {
+    speedSelect.disabled = true;
+    speedSelect.title = 'Speed control available only for MP4 playback';
+  }
+  const isVideoPlayer = source.type === 'mp4' && player && player.tagName === 'VIDEO';
+
+  if (speedSelect && !isVideoPlayer) {
+    speedSelect.disabled = true;
+    speedSelect.title = 'Speed control available only for MP4 playback';
+  }
+  if (pipButton && !isVideoPlayer) {
+    pipButton.disabled = true;
+    pipButton.title = 'Picture-in-picture available only for MP4 playback';
+  }
+
+  if (pipButton && isVideoPlayer) pipButton.addEventListener('click', async () => {
+    try {
+      if (document.pictureInPictureElement) {
+        await document.exitPictureInPicture();
+      } else {
+        await player.requestPictureInPicture();
+      }
+    } catch (err) {
+      console.warn('PiP failed', err);
+    }
+  });
+
+  if (theaterButton) theaterButton.addEventListener('click', () => {
+    elements.watchPanel.classList.toggle('theater');
+  });
+
+  if (miniButton) miniButton.addEventListener('click', () => {
+    elements.watchPanel.classList.toggle('mini');
+  });
+
+  if (speedSelect && isVideoPlayer) speedSelect.addEventListener('change', (e) => {
+    player.playbackRate = Number(e.target.value);
   });
 }
 
@@ -688,15 +757,186 @@ function addToList(listName, value) {
   set(ref(db, `${listName}/${userId}`), next);
 }
 
-function incrementViewCount(videoId) {
+async function incrementViewCount(videoId) {
   const current = state.views[videoId] || 0;
   const next = current + 1;
   state.views[videoId] = next;
-  set(ref(db, `views/${videoId}`), next);
+  try {
+    await set(ref(db, `views/${videoId}`), next);
+  } catch (err) {
+    console.error('Failed to update view count', err);
+  }
 }
 
 function getVideoViews(videoId) {
   return state.views[videoId] || 0;
+}
+
+// Player helpers: save resume position (debounced), load resume, handle auto-next and keyboard shortcuts
+function setupPlayer(player, video) {
+  let saveTimer = null;
+  let viewIncremented = false;
+  let buffering = false;
+  const resumeKey = `resume_${userId}_${video.videoId}`;
+
+  // try to load resume from database first
+  get(ref(db, `resume/${userId}/${video.videoId}`)).then((snap) => {
+    const data = snap.val();
+    if (data && typeof data.currentTime === 'number' && data.currentTime > 5) {
+      // resume automatically
+      player.currentTime = data.currentTime;
+    }
+  }).catch(() => {});
+
+  // autoplay
+  player.autoplay = true;
+  // when metadata loads, try to play
+  player.addEventListener('loadedmetadata', () => {
+    player.play().catch(() => {});
+  });
+
+  // save currentTime periodically (every 5 seconds while playing)
+  player.addEventListener('timeupdate', () => {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      saveResume(video.videoId, player.currentTime);
+    }, 1500);
+    // increment view after user has watched at least 5 seconds
+    if (!viewIncremented && player.currentTime >= 5) {
+      viewIncremented = true;
+      incrementViewCount(video.videoId).catch(() => {});
+    }
+  });
+
+  // when paused or ended, save immediately
+  player.addEventListener('pause', () => saveResume(video.videoId, player.currentTime));
+  player.addEventListener('ended', () => {
+    saveResume(video.videoId, 0); // reset resume when finished
+    playNext(video.videoId);
+  });
+
+  // buffering and loading states
+  player.addEventListener('waiting', () => {
+    buffering = true;
+    showPlayerMessage('Buffering...');
+  });
+
+  player.addEventListener('playing', () => {
+    buffering = false;
+    clearPlayerMessage();
+  });
+
+  player.addEventListener('loadstart', () => {
+    showPlayerMessage('Loading...');
+  });
+
+  player.addEventListener('canplay', () => {
+    clearPlayerMessage();
+  });
+
+  player.addEventListener('error', (e) => {
+    console.error('Video playback error', e);
+    showPlayerMessage('Video unavailable');
+  });
+
+  // keyboard shortcuts scoped to document while watchPanel visible
+  const keyHandler = (e) => {
+    if (elements.watchPanel.hidden) return;
+    switch (e.key) {
+      case ' ':
+        e.preventDefault();
+        if (player.paused) player.play(); else player.pause();
+        break;
+      case 'ArrowRight':
+        player.currentTime = Math.min(player.duration || 0, player.currentTime + 5);
+        break;
+      case 'ArrowLeft':
+        player.currentTime = Math.max(0, player.currentTime - 5);
+        break;
+      case 'f':
+        if (document.fullscreenElement) document.exitFullscreen(); else player.requestFullscreen().catch(() => {});
+        break;
+      case 'm':
+        player.muted = !player.muted;
+        break;
+      case '>' :
+      case '.':
+        player.playbackRate = Math.min(4, player.playbackRate + 0.25);
+        break;
+      case '<':
+      case ',':
+        player.playbackRate = Math.max(0.25, player.playbackRate - 0.25);
+        break;
+    }
+  };
+
+  document.addEventListener('keydown', keyHandler);
+
+  // cleanup when panel hidden or next video opens
+  const cleanup = () => {
+    document.removeEventListener('keydown', keyHandler);
+    if (saveTimer) clearTimeout(saveTimer);
+  };
+
+  // expose cleanup for other flows
+  player._cleanup = cleanup;
+}
+
+function saveResume(videoId, currentTime) {
+  const payload = { currentTime: Math.max(0, Math.floor(currentTime)), updatedAt: Date.now() };
+  set(ref(db, `resume/${userId}/${videoId}`), payload).catch(() => {});
+}
+
+function showPlayerMessage(message) {
+  const container = elements.watchPanel.querySelector('.video-player');
+  if (!container) return;
+  let el = container.querySelector('.player-message');
+  if (!el) {
+    el = document.createElement('div');
+    el.className = 'player-message';
+    el.setAttribute('role', 'status');
+    el.style.padding = '12px';
+    el.style.color = '#fff';
+    el.style.background = 'rgba(0,0,0,0.6)';
+    el.style.position = 'absolute';
+    el.style.left = '12px';
+    el.style.right = '12px';
+    el.style.top = '12px';
+    el.style.borderRadius = '8px';
+    container.style.position = 'relative';
+    container.appendChild(el);
+  }
+  el.textContent = message;
+}
+
+function clearPlayerMessage() {
+  const container = elements.watchPanel.querySelector('.video-player');
+  if (!container) return;
+  const el = container.querySelector('.player-message');
+  if (el) el.remove();
+}
+
+function deleteComment(videoId, commentId) {
+  const comments = Array.isArray(state.comments[videoId]) ? state.comments[videoId] : [];
+  const next = comments.filter((c) => c.id !== commentId);
+  state.comments[videoId] = next;
+  set(ref(db, `comments/${videoId}`), next);
+  renderWatchPanel(state.currentVideo);
+}
+
+function playNext(currentId) {
+  // prefer related by category, otherwise next in list
+  const current = state.videos.find((v) => v.videoId === currentId);
+  if (!current) return;
+  const related = state.videos.filter((v) => v.category === current.category && v.videoId !== currentId);
+  if (related.length) {
+    openVideo(related[0].videoId);
+    return;
+  }
+  const idx = state.videos.findIndex((v) => v.videoId === currentId);
+  if (idx >= 0 && idx < state.videos.length - 1) {
+    openVideo(state.videos[idx + 1].videoId);
+  }
 }
 
 function formatViewCount(value) {
@@ -730,3 +970,47 @@ function toArray(value) {
   if (!value) return [];
   return Object.values(value);
 }
+
+// Initialize app after DOM ready
+document.addEventListener('DOMContentLoaded', async () => {
+  elements = {
+    categoryList: document.getElementById('categoryList'),
+    videoSection: document.getElementById('videoSection'),
+    pageStatus: document.getElementById('pageStatus'),
+    watchPanel: document.getElementById('watchPanel'),
+    searchInput: document.getElementById('searchInput'),
+    searchForm: document.getElementById('searchForm'),
+    searchSuggestions: document.getElementById('searchSuggestions'),
+    themeToggle: document.getElementById('themeToggle'),
+    menuButton: document.getElementById('menuButton')
+  };
+
+  // apply saved theme and attach handlers
+  applyTheme(loadTheme());
+  // attach handlers
+  if (elements.searchForm) elements.searchForm.addEventListener('submit', handleSearchSubmit);
+  if (elements.searchInput) elements.searchInput.addEventListener('input', handleSearchInput);
+  if (elements.categoryList) elements.categoryList.addEventListener('wheel', handleCategoryWheel, { passive: false });
+  if (elements.themeToggle) elements.themeToggle.addEventListener('click', () => {
+    const next = document.body.classList.contains('dark') ? 'light' : 'dark';
+    applyTheme(next);
+    persistTheme(next);
+  });
+
+  // network status
+  window.addEventListener('online', updateConnectionStatus);
+  window.addEventListener('offline', updateConnectionStatus);
+  updateConnectionStatus();
+
+  // ensure seed data only if DB empty, then observe DB
+  try {
+    await ensureSeedData();
+  } catch (err) {
+    console.warn('Seed data step failed:', err);
+  }
+  observeDatabase();
+  observeUserState();
+
+  renderCategories();
+  renderFeed();
+});
